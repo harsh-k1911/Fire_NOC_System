@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Applicant Login | FireNOC Management System{% endblock %}
+
+{% block content %}
+<div class="container py-2">
+    <!-- Breadcrumb Navigation -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'applicants:applicant_home' %}">Applicant Portal</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Login</li>
+        </ol>
+    </nav>
+
+    <div class="auth-container">
+        <!-- Login Card -->
+        <div class="auth-card">
+            <!-- Card Header -->
+            <div class="auth-header text-center">
+                <div class="auth-header-icon mx-auto mb-2">
+                    <i class="bi bi-box-arrow-in-right"></i>
+                </div>
+                <h1 class="h3 fw-bold mb-1">Applicant Login</h1>
+                <p class="text-white-50 mb-0 small">Sign in to your Fire NOC portal account</p>
+            </div>
+
+            <!-- Card Body -->
+            <div class="auth-body">
+                <!-- Informative Notice -->
+                <div class="auth-notice-card mb-4 d-flex align-items-start">
+                    <i class="bi bi-shield-lock-fill text-danger fs-5 me-2 flex-shrink-0 mt-1"></i>
+                    <div>
+                        <strong>Fire NOC Portal Access:</strong>
+                        Authorized applicants can sign in to submit building NOC applications, review physical inspection remarks, and download approved certificates.
+                    </div>
+                </div>
+
+                <!-- Applicant Login Form -->
+                <form method="post" action="" id="loginForm" novalidate>
+                    {% csrf_token %}
+                    {% if next_url %}
+                        <input type="hidden" name="next" value="{{ next_url }}">
+                    {% endif %}
+
+                    <!-- Email Address -->
+                    <div class="mb-3">
+                        <label for="id_email" class="form-label">
+                            Email Address <span class="required-star">*</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                            <input 
+                                type="email" 
+                                class="form-control" 
+                                id="id_email" 
+                                name="email" 
+                                value="{{ email|default:'' }}"
+                                placeholder="name@example.com" 
+                                required 
+                                autocomplete="email"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Password with Show/Hide Toggle -->
+                    <div class="mb-3">
+                        <label for="id_password" class="form-label">
+                            Password <span class="required-star">*</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            <input 
+                                type="password" 
+                                class="form-control" 
+                                id="id_password" 
+                                name="password" 
+                                placeholder="Enter your password" 
+                                required 
+                                autocomplete="current-password"
+                            >
+                            <button 
+                                class="btn btn-toggle-password" 
+                                type="button" 
+                                id="togglePasswordBtn" 
+                                title="Show / Hide Password" 
+                                aria-label="Toggle password visibility"
+                            >
+                                <i class="bi bi-eye" id="togglePasswordIcon"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Remember Me & Forgot Password Row -->
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="form-check">
+                            <input 
+                                class="form-check-input" 
+                                type="checkbox" 
+                                id="id_remember_me" 
+                                name="remember_me"
+                                {% if request.POST.remember_me %}checked{% endif %}
+                            >
+                            <label class="form-check-label small text-muted user-select-none" for="id_remember_me">
+                                Remember Me
+                            </label>
+                        </div>
+                        <a 
+                            href="#forgot-password" 
+                            class="small text-danger text-decoration-none fw-semibold" 
+                            data-bs-toggle="tooltip" 
+                            title="Password reset will be available in future updates"
+                        >
+                            Forgot Password?
+                        </a>
+                    </div>
+
+                    <!-- Submit Login Button -->
+                    <div class="d-grid mb-3">
+                        <button type="submit" class="btn btn-register-submit btn-lg shadow-sm">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Login
+                        </button>
+                    </div>
+
+                    <!-- Link to Register -->
+                    <p class="text-center text-muted mb-0 small">
+                        Don't have an account? 
+                        <a href="{% url 'register' %}" class="text-danger fw-semibold text-decoration-none">Register</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Password visibility toggle functionality for login page
+    document.addEventListener('DOMContentLoaded', function () {
+        const passwordInput = document.getElementById('id_password');
+        const toggleBtn = document.getElementById('togglePasswordBtn');
+        const toggleIcon = document.getElementById('togglePasswordIcon');
+
+        if (passwordInput && toggleBtn && toggleIcon) {
+            toggleBtn.addEventListener('click', function () {
+                const isPassword = passwordInput.type === 'password';
+                passwordInput.type = isPassword ? 'text' : 'password';
+
+                if (isPassword) {
+                    toggleIcon.classList.remove('bi-eye');
+                    toggleIcon.classList.add('bi-eye-slash');
+                    toggleBtn.setAttribute('aria-label', 'Hide password');
+                } else {
+                    toggleIcon.classList.remove('bi-eye-slash');
+                    toggleIcon.classList.add('bi-eye');
+                    toggleBtn.setAttribute('aria-label', 'Show password');
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

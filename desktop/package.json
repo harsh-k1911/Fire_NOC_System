@@ -1,0 +1,69 @@
+{
+  "name": "firenoc-management-system",
+  "version": "1.0.0",
+  "description": "Fire NOC Management System Desktop Application",
+  "main": "main.js",
+  "scripts": {
+    "start": "env -u ELECTRON_RUN_AS_NODE electron .",
+    "dist": "env -u ELECTRON_RUN_AS_NODE electron-builder --mac dmg --arm64"
+  },
+  "author": "Harsh",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.firenoc.managementsystem",
+    "productName": "Fire NOC Management System",
+    "files": [
+      "main.js",
+      "preload.js",
+      "settingsStore.js",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/backend",
+        "to": "backend"
+      },
+      {
+        "from": "resources/firenoc.sqlite3",
+        "to": "firenoc.sqlite3"
+      }
+    ],
+    "mac": {
+      "identity": null,
+      "category": "public.app-category.business",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ]
+    },
+    "dmg": {
+      "title": "Fire NOC Management System",
+      "contents": [
+        {
+          "x": 130,
+          "y": 220
+        },
+        {
+          "x": 410,
+          "y": 220,
+          "type": "link",
+          "path": "/Applications"
+        },
+        {
+          "x": 270,
+          "y": 360,
+          "type": "file",
+          "path": "README.txt"
+        }
+      ]
+    }
+  }
+}

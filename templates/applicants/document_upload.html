@@ -1,0 +1,534 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Upload Documents - {{ application.application_id }} | FireNOC Management System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .upload-category-card {
+        transition: all 0.2s ease-in-out;
+        border: 1px solid #e2e8f0;
+    }
+    .upload-category-card:hover {
+        border-color: #cbd5e1;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    }
+    .file-drop-zone {
+        border: 2px dashed #cbd5e1;
+        border-radius: 8px;
+        padding: 1.25rem;
+        background-color: #f8fafc;
+        text-align: center;
+        transition: border-color 0.2s ease, background-color 0.2s ease;
+        cursor: pointer;
+    }
+    .file-drop-zone:hover, .file-drop-zone.dragover {
+        border-color: #0d6efd;
+        background-color: #eff6ff;
+    }
+    .file-input-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        border: 0;
+    }
+    .selected-file-badge {
+        font-size: 0.85rem;
+        word-break: break-all;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-4 py-2">
+    <!-- Breadcrumb Navigation -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'applicants:dashboard' %}">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'applicants:my_applications' %}">My Applications</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'applicants:application_details' application.id %}">{{ application.application_id }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Upload Documents</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <!-- Sidebar Navigation -->
+        <aside class="col-lg-3 col-md-4">
+            <div class="dashboard-sidebar-card shadow-sm mb-4">
+                <!-- User Profile Header -->
+                <div class="dashboard-user-profile text-center">
+                    <div class="dashboard-user-avatar mx-auto mb-2">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                    <h5 class="fw-bold mb-0 text-white">
+                        {{ user.first_name|default:user.username }} {{ user.last_name|default:'' }}
+                    </h5>
+                    <small class="text-white-50 d-block text-truncate px-2">{{ user.email }}</small>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle mt-2 px-2 py-1 small">
+                        <i class="bi bi-patch-check-fill me-1"></i>Verified Applicant
+                    </span>
+                </div>
+
+                <!-- Navigation Links -->
+                <div class="p-3">
+                    <nav class="nav flex-column dashboard-nav">
+                        <a class="nav-link" href="{% url 'applicants:dashboard' %}">
+                            <i class="bi bi-grid-1x2-fill me-2"></i>Dashboard
+                        </a>
+                        <a class="nav-link" href="{% url 'applicants:application_new' %}">
+                            <i class="bi bi-file-earmark-plus me-2 text-primary"></i>New Application
+                        </a>
+                        <a class="nav-link active" href="{% url 'applicants:my_applications' %}">
+                            <i class="bi bi-folder2 me-2"></i>My Applications
+                        </a>
+                        <a class="nav-link" href="{% url 'applicants:my_documents' %}">
+                            <i class="bi bi-file-earmark-arrow-up me-2"></i>Documents
+                        </a>
+                        <a class="nav-link" href="{% url 'applicants:my_applications' %}" title="Select an application to view its inspection details">
+                            <i class="bi bi-clipboard2-check me-2"></i>Inspection Details
+                        </a>
+                        <a class="nav-link" href="{% url 'applicants:application_deficiencies' application.id %}">
+                            <i class="bi bi-exclamation-triangle me-2"></i>Corrections / Deficiencies
+                        </a>
+                        <a class="nav-link" href="{% url 'applicants:my_nocs' %}">
+                            <i class="bi bi-award me-2"></i>My NOCs
+                        </a>
+                        <a class="nav-link" href="{% url 'applicants:profile' %}">
+                            <i class="bi bi-person-gear me-2"></i>Profile
+                        </a>
+
+                        <hr class="my-2 border-secondary-subtle">
+
+                        <form method="post" action="{% url 'logout' %}" class="m-0 p-0">
+                            {% csrf_token %}
+                            <button type="submit" class="nav-link text-danger w-100 text-start border-0 bg-transparent">
+                                <i class="bi bi-box-arrow-right me-2 text-danger"></i>Logout
+                            </button>
+                        </form>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Helpdesk Box -->
+            <div class="card border-0 shadow-sm p-3 bg-light">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-headset text-danger fs-4 me-2"></i>
+                    <h6 class="fw-bold mb-0 text-dark">Document Support</h6>
+                </div>
+                <p class="small text-muted mb-2">Need help formatting or scanning documents according to standards?</p>
+                <div class="small fw-semibold text-dark mb-1">
+                    <i class="bi bi-telephone text-danger me-1"></i>Toll-Free: 1800-11-FIRE
+                </div>
+                <div class="small fw-semibold text-dark">
+                    <i class="bi bi-envelope text-danger me-1"></i>support-firenoc@gov.in
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="col-lg-9 col-md-8">
+            <!-- Header Banner -->
+            <div class="dashboard-welcome-banner shadow-sm mb-4">
+                <div class="row align-items-center">
+                    <div class="col-lg-8 mb-3 mb-lg-0">
+                        <span class="badge bg-danger mb-2 px-3 py-1 text-uppercase fw-semibold">
+                            <i class="bi bi-cloud-arrow-up me-1"></i>Document Submission Portal
+                        </span>
+                        <h1 class="h3 fw-bold text-white mb-1">Upload Supporting Documents</h1>
+                        <p class="text-white-50 mb-0">
+                            Application: <strong class="text-white">{{ application.application_id }}</strong> &bull; Building: <strong class="text-white">{{ application.building_name }}</strong>
+                        </p>
+                    </div>
+                    <div class="col-lg-4 text-lg-end">
+                        <a href="{% url 'applicants:application_details' application.id %}" class="btn btn-outline-light btn-sm px-3">
+                            <i class="bi bi-arrow-left me-1"></i>Back to Application Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Instructions & Guidance Card -->
+            <div class="card border-0 shadow-sm mb-4 bg-light border-start border-primary border-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold text-dark mb-2">
+                        <i class="bi bi-info-circle-fill text-primary me-2"></i>Document Upload Guidelines &amp; Specifications
+                    </h5>
+                    <p class="small text-muted mb-3">
+                        Please review the mandatory specifications before submitting documents. Clear and compliant documents prevent review delays and inspection rejection.
+                    </p>
+                    <div class="row g-3 small">
+                        <div class="col-md-4">
+                            <div class="bg-white p-3 rounded h-100 border">
+                                <div class="fw-bold text-dark mb-1">
+                                    <i class="bi bi-file-earmark-check text-success me-1"></i>Accepted File Formats
+                                </div>
+                                <span class="text-muted">PDF (.pdf), JPEG/JPG (.jpg, .jpeg), PNG (.png). PDF is strongly recommended for blueprints and legal deeds.</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="bg-white p-3 rounded h-100 border">
+                                <div class="fw-bold text-dark mb-1">
+                                    <i class="bi bi-hdd-network text-warning me-1"></i>Maximum File Size
+                                </div>
+                                <span class="text-muted">Maximum <strong>5 MB</strong> per file. Compress high-resolution scans before selecting.</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="bg-white p-3 rounded h-100 border">
+                                <div class="fw-bold text-dark mb-1">
+                                    <i class="bi bi-shield-lock text-primary me-1"></i>Legibility &amp; Clarity
+                                </div>
+                                <span class="text-muted">Ensure all municipal approval seals, surveyor signatures, and survey numbers are clearly legible.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Global Feedback Alert (Dynamic JS container) -->
+            <div id="globalUploadAlert" class="alert alert-info d-none mb-4" role="alert">
+                <i class="bi bi-info-circle-fill me-2"></i><span id="globalAlertText"></span>
+            </div>
+
+            <!-- Already Uploaded Documents Overview (if any) -->
+            {% if existing_docs %}
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-file-earmark-check-fill text-success fs-5 me-2"></i>
+                            <h6 class="fw-bold mb-0 text-dark">Uploaded Documents on File ({{ existing_docs|length }})</h6>
+                        </div>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle small">
+                            Attached to Application
+                        </span>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-3">Document Name</th>
+                                        <th>Category</th>
+                                        <th>Uploaded On</th>
+                                        <th class="text-end pe-3">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for doc in existing_docs %}
+                                        <tr>
+                                            <td class="ps-3">
+                                                <div class="fw-semibold text-dark">{{ doc.document_name }}</div>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-light text-dark border">{{ doc.get_document_type_display }}</span>
+                                            </td>
+                                            <td>
+                                                <small class="text-muted">{{ doc.uploaded_at|date:"d M Y, H:i" }}</small>
+                                            </td>
+                                            <td class="text-end pe-3">
+                                                {% if doc.file %}
+                                                    <a href="{{ doc.file.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                                        <i class="bi bi-eye me-1"></i>View File
+                                                    </a>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Document Upload Categories Form -->
+            <form id="documentUploadForm" method="post" enctype="multipart/form-data" onsubmit="return handleFormSubmit(event)">
+                {% csrf_token %}
+
+                <div class="row g-4">
+                    {% for cat in document_categories %}
+                        <div class="col-md-6">
+                            <div class="card h-100 upload-category-card">
+                                <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                                    <div class="d-flex align-items-center">
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle me-2">
+                                            {{ forloop.counter }}
+                                        </span>
+                                        <h6 class="fw-bold mb-0 text-dark">{{ cat.name }}</h6>
+                                    </div>
+                                    {% if cat.required %}
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle small">
+                                            Required
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle small">
+                                            Optional
+                                        </span>
+                                    {% endif %}
+                                </div>
+
+                                <div class="card-body p-3 d-flex flex-column justify-content-between">
+                                    <p class="small text-muted mb-3">{{ cat.description }}</p>
+
+                                    <!-- Drop Zone & File Selector -->
+                                    <div>
+                                        <div class="file-drop-zone"
+                                             id="dropzone_{{ cat.code }}"
+                                             onclick="triggerFileInput('{{ cat.code }}')"
+                                             ondragover="handleDragOver(event, '{{ cat.code }}')"
+                                             ondragleave="handleDragLeave(event, '{{ cat.code }}')"
+                                             ondrop="handleFileDrop(event, '{{ cat.code }}')">
+                                            <i class="bi bi-cloud-arrow-up text-primary fs-3 d-block mb-1"></i>
+                                            <div class="fw-semibold text-dark small mb-1">
+                                                Click to select or drag and drop
+                                            </div>
+                                            <div class="text-muted small" style="font-size: 0.78rem;">
+                                                Formats: {{ cat.formats }} &bull; Max: 5 MB
+                                            </div>
+                                        </div>
+
+                                        <!-- Hidden HTML File Input -->
+                                        <input type="file"
+                                               class="file-input-hidden"
+                                               id="file_{{ cat.code }}"
+                                               name="doc_{{ cat.code }}"
+                                               data-category="{{ cat.name }}"
+                                               data-code="{{ cat.code }}"
+                                               accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                                               onchange="handleFileChange('{{ cat.code }}')">
+
+                                        <!-- Selected File Information Container -->
+                                        <div id="fileInfo_{{ cat.code }}" class="mt-2 text-start d-none">
+                                            <div class="alert alert-light border d-flex justify-content-between align-items-center p-2 mb-0">
+                                                <div class="d-flex align-items-center text-truncate me-2">
+                                                    <i class="bi bi-file-earmark-check-fill text-success fs-5 me-2 flex-shrink-0"></i>
+                                                    <div class="text-truncate">
+                                                        <div id="fileName_{{ cat.code }}" class="fw-semibold text-dark selected-file-badge text-truncate"></div>
+                                                        <small id="fileSize_{{ cat.code }}" class="text-muted"></small>
+                                                    </div>
+                                                </div>
+                                                <button type="button"
+                                                        class="btn btn-sm btn-outline-danger p-1 line-height-1 flex-shrink-0"
+                                                        title="Remove file"
+                                                        onclick="clearFile('{{ cat.code }}')">
+                                                    <i class="bi bi-x"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <!-- Error Feedback Container -->
+                                        <div id="fileError_{{ cat.code }}" class="alert alert-danger p-2 small mt-2 d-none" role="alert">
+                                            <i class="bi bi-exclamation-octagon-fill me-1"></i><span id="fileErrorText_{{ cat.code }}"></span>
+                                        </div>
+
+                                        <!-- No File Notice (Default state) -->
+                                        <div id="noFile_{{ cat.code }}" class="text-center text-muted small mt-2">
+                                            <i class="bi bi-dash-circle me-1"></i>No file selected
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Action Bar & Upload Button -->
+                <div class="card border-0 shadow-sm mt-4">
+                    <div class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div>
+                            <div class="fw-bold text-dark">Submit Document Dossier</div>
+                            <small class="text-muted">
+                                Uploaded documents will be securely transferred to the fire department verification queue.
+                            </small>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'applicants:application_details' application.id %}" class="btn btn-outline-secondary px-4">
+                                <i class="bi bi-arrow-left me-1"></i>Back to Application Details
+                            </a>
+                            <button type="submit" id="uploadSubmitBtn" class="btn btn-danger px-4 shadow-sm">
+                                <i class="bi bi-cloud-arrow-up-fill me-1"></i>Upload Documents
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </main>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
+    const ALLOWED_EXTENSIONS = ['.pdf', '.jpg', '.jpeg', '.png'];
+    const ALLOWED_MIME_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
+
+    function triggerFileInput(catCode) {
+        const fileInput = document.getElementById('file_' + catCode);
+        if (fileInput) {
+            fileInput.click();
+        }
+    }
+
+    function handleDragOver(event, catCode) {
+        event.preventDefault();
+        event.stopPropagation();
+        const dropzone = document.getElementById('dropzone_' + catCode);
+        if (dropzone) {
+            dropzone.classList.add('dragover');
+        }
+    }
+
+    function handleDragLeave(event, catCode) {
+        event.preventDefault();
+        event.stopPropagation();
+        const dropzone = document.getElementById('dropzone_' + catCode);
+        if (dropzone) {
+            dropzone.classList.remove('dragover');
+        }
+    }
+
+    function handleFileDrop(event, catCode) {
+        event.preventDefault();
+        event.stopPropagation();
+        const dropzone = document.getElementById('dropzone_' + catCode);
+        if (dropzone) {
+            dropzone.classList.remove('dragover');
+        }
+
+        const files = event.dataTransfer.files;
+        if (files && files.length > 0) {
+            const input = document.getElementById('file_' + catCode);
+            if (input) {
+                // Set files to the input element
+                input.files = files;
+                handleFileChange(catCode);
+            }
+        }
+    }
+
+    function formatFileSize(bytes) {
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / 1048576).toFixed(2) + ' MB';
+    }
+
+    function validateFile(file) {
+        if (!file) return { valid: false, error: 'No file selected.' };
+
+        // Check file extension
+        const fileName = file.name || '';
+        const extMatch = fileName.toLowerCase().match(/\.[0-9a-z]+$/);
+        const ext = extMatch ? extMatch[0] : '';
+
+        if (!ALLOWED_EXTENSIONS.includes(ext)) {
+            return {
+                valid: false,
+                error: 'Invalid file type (' + (ext || 'unknown') + '). Accepted formats: PDF, JPG, JPEG, PNG.'
+            };
+        }
+
+        // Check file size
+        if (file.size > MAX_FILE_SIZE) {
+            return {
+                valid: false,
+                error: 'File size (' + formatFileSize(file.size) + ') exceeds maximum limit of 5 MB.'
+            };
+        }
+
+        if (file.size === 0) {
+            return {
+                valid: false,
+                error: 'File appears to be empty (0 bytes).'
+            };
+        }
+
+        return { valid: true };
+    }
+
+    function handleFileChange(catCode) {
+        const input = document.getElementById('file_' + catCode);
+        const infoDiv = document.getElementById('fileInfo_' + catCode);
+        const nameDiv = document.getElementById('fileName_' + catCode);
+        const sizeDiv = document.getElementById('fileSize_' + catCode);
+        const errorDiv = document.getElementById('fileError_' + catCode);
+        const errorText = document.getElementById('fileErrorText_' + catCode);
+        const noFileDiv = document.getElementById('noFile_' + catCode);
+
+        // Reset display
+        errorDiv.classList.add('d-none');
+        infoDiv.classList.add('d-none');
+        noFileDiv.classList.remove('d-none');
+
+        if (!input || !input.files || input.files.length === 0) {
+            return;
+        }
+
+        const file = input.files[0];
+        const validation = validateFile(file);
+
+        if (!validation.valid) {
+            errorText.textContent = validation.error;
+            errorDiv.classList.remove('d-none');
+            // Clear invalid file from input
+            input.value = '';
+            return;
+        }
+
+        // Display selected valid file details
+        nameDiv.textContent = file.name;
+        sizeDiv.textContent = formatFileSize(file.size);
+        infoDiv.classList.remove('d-none');
+        noFileDiv.classList.add('d-none');
+    }
+
+    function clearFile(catCode) {
+        const input = document.getElementById('file_' + catCode);
+        const infoDiv = document.getElementById('fileInfo_' + catCode);
+        const errorDiv = document.getElementById('fileError_' + catCode);
+        const noFileDiv = document.getElementById('noFile_' + catCode);
+
+        if (input) input.value = '';
+        if (infoDiv) infoDiv.classList.add('d-none');
+        if (errorDiv) errorDiv.classList.add('d-none');
+        if (noFileDiv) noFileDiv.classList.remove('d-none');
+    }
+
+    function handleFormSubmit(event) {
+        // Check if any file was selected across all inputs
+        const inputs = document.querySelectorAll('.file-input-hidden');
+        let selectedCount = 0;
+        inputs.forEach(input => {
+            if (input.files && input.files.length > 0) {
+                selectedCount++;
+            }
+        });
+
+        const alertBox = document.getElementById('globalUploadAlert');
+        const alertText = document.getElementById('globalAlertText');
+
+        if (selectedCount === 0) {
+            event.preventDefault();
+            alertBox.className = 'alert alert-warning mb-4';
+            alertText.innerHTML = '<strong>No files selected.</strong> Please select at least one supporting document before attempting upload.';
+            alertBox.classList.remove('d-none');
+            window.scrollTo({ top: alertBox.offsetTop - 80, behavior: 'smooth' });
+            return false;
+        }
+
+        // Disable button to prevent double-submissions
+        const btn = document.getElementById('uploadSubmitBtn');
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Uploading...';
+        }
+        return true;
+    }
+</script>
+{% endblock %}
+

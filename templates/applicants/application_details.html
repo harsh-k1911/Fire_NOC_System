@@ -1,0 +1,528 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Application Details - {{ application.application_id }} | FireNOC Management System{% endblock %}
+
+{% block extra_css %}
+<style>
+    @media print {
+        .no-print, .gov-topbar, .portal-navbar, footer, .dashboard-sidebar-card, aside {
+            display: none !important;
+        }
+        main, .container-fluid {
+            width: 100% !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        .card {
+            border: 1px solid #dee2e6 !important;
+            box-shadow: none !important;
+            break-inside: avoid;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-4 py-2">
+    <!-- Breadcrumb Navigation -->
+    <nav aria-label="breadcrumb" class="mb-3 no-print">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'applicants:dashboard' %}">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'applicants:my_applications' %}">My Applications</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ application.application_id }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <!-- Sidebar Navigation (Desktop) -->
+        <aside class="col-lg-3 col-md-4 no-print">
+            <div class="dashboard-sidebar-card shadow-sm mb-4">
+                <!-- User Profile Header -->
+                <div class="dashboard-user-profile text-center">
+                    <div class="dashboard-user-avatar mx-auto mb-2">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                    <h5 class="fw-bold mb-0 text-white">
+                        {{ user.first_name|default:user.username }} {{ user.last_name|default:'' }}
+                    </h5>
+                    <small class="text-white-50 d-block text-truncate px-2">{{ user.email }}</small>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle mt-2 px-2 py-1 small">
+                        <i class="bi bi-patch-check-fill me-1"></i>Verified Applicant
+                    </span>
+                </div>
+
+                <!-- Navigation Links -->
+                <div class="p-3">
+                    <nav class="nav flex-column dashboard-nav">
+                        <a class="nav-link" href="{% url 'applicants:dashboard' %}">
+                            <i class="bi bi-grid-1x2-fill me-2"></i>Dashboard
+                        </a>
+                        <a class="nav-link" href="{% url 'applicants:application_new' %}">
+                            <i class="bi bi-file-earmark-plus me-2 text-primary"></i>New Application
+                        </a>
+                        <a class="nav-link active" href="{% url 'applicants:my_applications' %}">
+                            <i class="bi bi-folder2 me-2"></i>My Applications
+                        </a>
+                        <a class="nav-link" href="{% url 'applicants:my_documents' %}">
+                            <i class="bi bi-file-earmark-arrow-up me-2"></i>Documents
+                        </a>
+                        <a class="nav-link" href="{% url 'applicants:inspection_details' application.id %}">
+                            <i class="bi bi-clipboard2-check me-2"></i>Inspection Details
+                        </a>
+                        <a class="nav-link" href="{% url 'applicants:application_timeline' application.id %}">
+                            <i class="bi bi-clock-history me-2 text-warning"></i>Status Timeline
+                        </a>
+                        <a class="nav-link" href="{% url 'applicants:application_deficiencies' application.pk %}">
+                            <i class="bi bi-exclamation-triangle me-2"></i>Corrections / Deficiencies
+                        </a>
+                        <a class="nav-link" href="{% url 'applicants:my_nocs' %}">
+                            <i class="bi bi-award me-2"></i>My NOCs
+                        </a>
+                        <a class="nav-link" href="{% url 'applicants:profile' %}">
+                            <i class="bi bi-person-gear me-2"></i>Profile
+                        </a>
+
+                        <hr class="my-2 border-secondary-subtle">
+
+                        <form method="post" action="{% url 'logout' %}" class="m-0 p-0">
+                            {% csrf_token %}
+                            <button type="submit" class="nav-link text-danger w-100 text-start border-0 bg-transparent">
+                                <i class="bi bi-box-arrow-right me-2 text-danger"></i>Logout
+                            </button>
+                        </form>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Helpdesk Box -->
+            <div class="card border-0 shadow-sm p-3 bg-light">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-headset text-danger fs-4 me-2"></i>
+                    <h6 class="fw-bold mb-0 text-dark">Applicant Helpdesk</h6>
+                </div>
+                <p class="small text-muted mb-2">Need assistance with this application?</p>
+                <div class="small fw-semibold text-dark mb-1">
+                    <i class="bi bi-telephone text-danger me-1"></i>Toll-Free: 1800-11-FIRE
+                </div>
+                <div class="small fw-semibold text-dark">
+                    <i class="bi bi-envelope text-danger me-1"></i>support-firenoc@gov.in
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="col-lg-9 col-md-8">
+            <!-- Header Banner -->
+            <div class="dashboard-welcome-banner shadow-sm mb-4">
+                <div class="row align-items-center">
+                    <div class="col-lg-7 mb-3 mb-lg-0">
+                        <span class="badge bg-danger mb-2 px-3 py-1 text-uppercase fw-semibold">
+                            <i class="bi bi-shield-shaded me-1"></i>Fire NOC Application Dossier
+                        </span>
+                        <h1 class="h3 fw-bold text-white mb-1">{{ application.application_id }}</h1>
+                        <p class="text-white-50 mb-0">
+                            {{ application.building_name }} &bull; Submitted on {{ application.submission_date|date:"d M Y" }}
+                        </p>
+                    </div>
+                    <div class="col-lg-5 text-lg-end no-print d-flex gap-2 justify-content-lg-end flex-wrap">
+                        <a href="{% url 'applicants:application_timeline' application.id %}" class="btn btn-warning text-dark btn-sm px-3 fw-semibold">
+                            <i class="bi bi-clock-history me-1"></i>View Progress Timeline
+                        </a>
+                        <a href="{% url 'applicants:my_applications' %}" class="btn btn-outline-light btn-sm px-3">
+                            <i class="bi bi-arrow-left me-1"></i>Back to My Applications
+                        </a>
+                        <button onclick="window.print()" class="btn btn-light btn-sm px-3">
+                            <i class="bi bi-printer me-1"></i>Print Dossier
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Application Status Overview Card -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                        <div>
+                            <small class="text-muted text-uppercase fw-semibold d-block mb-1">Current Lifecycle Status</small>
+                            <div class="d-flex align-items-center gap-2">
+                                {% if application.status == 'APPROVED' %}
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle fs-6 px-3 py-2">
+                                        <i class="bi bi-check-circle-fill me-1"></i>{{ application.get_status_display }}
+                                    </span>
+                                {% elif application.status == 'PENDING' %}
+                                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle fs-6 px-3 py-2">
+                                        <i class="bi bi-hourglass-split me-1"></i>{{ application.get_status_display }}
+                                    </span>
+                                {% elif application.status == 'UNDER_REVIEW' %}
+                                    <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle fs-6 px-3 py-2">
+                                        <i class="bi bi-eye-fill me-1"></i>{{ application.get_status_display }}
+                                    </span>
+                                {% elif application.status == 'DOCUMENTS_VERIFIED' %}
+                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle fs-6 px-3 py-2">
+                                        <i class="bi bi-file-earmark-check-fill me-1"></i>{{ application.get_status_display }}
+                                    </span>
+                                {% elif application.status == 'UNDER_INSPECTION' %}
+                                    <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle fs-6 px-3 py-2">
+                                        <i class="bi bi-clipboard2-check-fill me-1"></i>{{ application.get_status_display }}
+                                    </span>
+                                {% elif application.status == 'REJECTED' %}
+                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle fs-6 px-3 py-2">
+                                        <i class="bi bi-x-circle-fill me-1"></i>{{ application.get_status_display }}
+                                    </span>
+                                {% elif application.status == 'DEFICIENT' %}
+                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle fs-6 px-3 py-2">
+                                        <i class="bi bi-exclamation-triangle-fill me-1"></i>{{ application.get_status_display }}
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle fs-6 px-3 py-2">
+                                        {{ application.get_status_display }}
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-md-4 ps-md-4 border-start-md border-secondary-subtle">
+                            <div class="text-dark small fw-medium mb-1">Status Explanation:</div>
+                            <div class="text-muted small">
+                                <i class="bi bi-info-circle text-primary me-1"></i>{{ status_description }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% if application.status == 'APPROVED' or application.status == 'NOC_ISSUED' %}
+                <div class="card border-0 shadow-sm mb-4 bg-success-subtle border-start border-success border-4">
+                    <div class="card-body p-4">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-patch-check-fill text-success fs-2 me-3"></i>
+                                <div>
+                                    <h5 class="fw-bold text-success mb-1">Fire NOC Certificate Approved & Issued</h5>
+                                    <p class="text-success-emphasis mb-0 small">
+                                        Official Fire Safety Clearance has been granted for <strong>{{ application.building_name }}</strong> under Reference ID <strong>{{ application.application_id }}</strong>. All fire safety and evacuation prerequisites have been validated in full compliance with municipal fire safety standards.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <a href="{% url 'applicants:noc_certificate' application.id %}" class="btn btn-success btn-sm px-3 shadow-sm">
+                                    <i class="bi bi-award me-1"></i>View Certificate
+                                </a>
+                                <a href="{% url 'applicants:noc_certificate_pdf' application.id %}" class="btn btn-outline-success btn-sm px-3 shadow-sm">
+                                    <i class="bi bi-download me-1"></i>Download PDF
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% elif application.status == 'REJECTED' %}
+                <div class="card border-0 shadow-sm mb-4 bg-danger-subtle border-start border-danger border-4">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-start">
+                            <i class="bi bi-x-octagon-fill text-danger fs-2 me-3 mt-1"></i>
+                            <div>
+                                <h5 class="fw-bold text-danger mb-1">Application Rejected</h5>
+                                <p class="text-danger-emphasis mb-2 small">
+                                    This Fire NOC application was reviewed and rejected by the fire department authority.
+                                </p>
+                                {% if application.remarks %}
+                                    <div class="p-2 bg-white rounded border border-danger-subtle small font-monospace text-dark">
+                                        <strong>Department Remarks / Rejection Reason:</strong><br>
+                                        {{ application.remarks|linebreaksbr }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% elif application.officer_review and application.officer_review.recommendation == 'RECOMMENDED_FOR_APPROVAL' %}
+                <div class="card border-0 shadow-sm mb-4 bg-info-subtle border-start border-info border-4">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-shield-check text-info fs-3 me-3"></i>
+                            <div>
+                                <h6 class="fw-bold text-info-emphasis mb-1">Officer Recommendation: Recommended for Approval</h6>
+                                <p class="text-muted mb-0 small">
+                                    The inspecting fire officer has completed document audits and physical inspections with satisfactory findings. Your application is currently under final administrative authorization for NOC issuance.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% elif application.status == 'DEFICIENT' %}
+                <div class="card border-0 shadow-sm mb-4 bg-warning-subtle border-start border-warning border-4">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-exclamation-triangle-fill text-warning-emphasis fs-3 me-3"></i>
+                            <div>
+                                <h6 class="fw-bold text-warning-emphasis mb-1">Deficiencies Require Rectification</h6>
+                                <p class="text-muted mb-0 small">
+                                    One or more fire safety deficiencies were identified during the site inspection. Please submit rectification evidence to resume the inspection clearance workflow.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Section 1: Applicant Information -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3 border-bottom d-flex align-items-center">
+                    <i class="bi bi-person-lines-fill text-danger fs-5 me-2"></i>
+                    <h5 class="fw-bold mb-0 text-dark">Applicant Information</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <small class="text-muted text-uppercase fw-semibold d-block mb-1">Applicant Name</small>
+                            <span class="fw-semibold text-dark">{{ application.full_name }}</span>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted text-uppercase fw-semibold d-block mb-1">Email Address</small>
+                            <span class="fw-semibold text-dark">{{ application.email }}</span>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted text-uppercase fw-semibold d-block mb-1">Mobile Number</small>
+                            <span class="fw-semibold text-dark font-monospace">+91 {{ application.mobile_number }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 2: Building Information -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3 border-bottom d-flex align-items-center">
+                    <i class="bi bi-building text-danger fs-5 me-2"></i>
+                    <h5 class="fw-bold mb-0 text-dark">Building & Premises Information</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <small class="text-muted text-uppercase fw-semibold d-block mb-1">Building Name</small>
+                            <span class="fw-bold text-dark fs-6">{{ application.building_name }}</span>
+                        </div>
+                        <div class="col-md-6">
+                            <small class="text-muted text-uppercase fw-semibold d-block mb-1">Building Type</small>
+                            <span class="fw-semibold text-dark">
+                                {{ application.get_building_type_display }}
+                                {% if application.building_type == 'OTHER' and application.building_type_other %}
+                                    <span class="text-muted">({{ application.building_type_other }})</span>
+                                {% endif %}
+                            </span>
+                        </div>
+
+                        <div class="col-12">
+                            <small class="text-muted text-uppercase fw-semibold d-block mb-1">Building Address</small>
+                            <span class="text-dark">{{ application.building_address }}</span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <small class="text-muted text-uppercase fw-semibold d-block mb-1">City / Town</small>
+                            <span class="text-dark">{{ application.city }}</span>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted text-uppercase fw-semibold d-block mb-1">State</small>
+                            <span class="text-dark">{{ application.state }}</span>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted text-uppercase fw-semibold d-block mb-1">PIN Code</small>
+                            <span class="text-dark font-monospace">{{ application.pin_code }}</span>
+                        </div>
+
+                        <div class="col-md-3">
+                            <small class="text-muted text-uppercase fw-semibold d-block mb-1">Number of Floors</small>
+                            <span class="fw-semibold text-dark">{{ application.num_floors }}</span>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted text-uppercase fw-semibold d-block mb-1">Built-up Area</small>
+                            <span class="fw-semibold text-dark">{{ application.builtup_area }} sq. m</span>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted text-uppercase fw-semibold d-block mb-1">Year of Construction</small>
+                            <span class="fw-semibold text-dark">{{ application.year_construction }}</span>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted text-uppercase fw-semibold d-block mb-1">Occupancy Classification</small>
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                                {{ application.get_occupancy_type_display }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3: Application Details & Remarks -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3 border-bottom d-flex align-items-center">
+                    <i class="bi bi-file-earmark-text text-danger fs-5 me-2"></i>
+                    <h5 class="fw-bold mb-0 text-dark">Application Details</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <small class="text-muted text-uppercase fw-semibold d-block mb-1">Application Reference</small>
+                            <span class="fw-bold text-dark font-monospace">{{ application.application_id }}</span>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted text-uppercase fw-semibold d-block mb-1">Application Type</small>
+                            <span class="fw-semibold text-dark">{{ application.get_application_type_display }}</span>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted text-uppercase fw-semibold d-block mb-1">Submission Date</small>
+                            <span class="text-dark">{{ application.submission_date|date:"d M Y" }}</span>
+                        </div>
+
+                        <div class="col-12">
+                            <small class="text-muted text-uppercase fw-semibold d-block mb-1">Purpose of Application</small>
+                            <div class="p-3 bg-light rounded border text-dark">{{ application.purpose }}</div>
+                        </div>
+
+                        <div class="col-12">
+                            <small class="text-muted text-uppercase fw-semibold d-block mb-1">Additional Remarks</small>
+                            <div class="p-3 bg-light rounded border text-muted">
+                                {{ application.remarks|default:"No additional remarks provided." }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 4: Uploaded Supporting Documents (Dossier) -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-paperclip text-danger fs-5 me-2"></i>
+                        <h5 class="fw-bold mb-0 text-dark">Supporting Documents ({{ application.documents.count }})</h5>
+                    </div>
+                    <a href="{% url 'applicants:document_upload' application.id %}" class="btn btn-sm btn-outline-danger">
+                        <i class="bi bi-cloud-arrow-up me-1"></i>Upload / Update Documents
+                    </a>
+                </div>
+                <div class="card-body p-0">
+                    {% if application.documents.exists %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-3">Document</th>
+                                        <th>Category</th>
+                                        <th>Uploaded Date</th>
+                                        <th class="text-end pe-3">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for doc in application.documents.all %}
+                                        <tr>
+                                            <td class="ps-3">
+                                                <div class="fw-semibold text-dark">{{ doc.document_name }}</div>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-light text-dark border">{{ doc.get_document_type_display }}</span>
+                                            </td>
+                                            <td>
+                                                <small class="text-muted">{{ doc.uploaded_at|date:"d M Y, H:i" }}</small>
+                                            </td>
+                                            <td class="text-end pe-3">
+                                                {% if doc.file %}
+                                                    <a href="{{ doc.file.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                                        <i class="bi bi-eye me-1"></i>View Document
+                                                    </a>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4 px-3">
+                            <i class="bi bi-file-earmark-x text-muted fs-3 d-block mb-2"></i>
+                            <div class="fw-semibold text-dark mb-1">No supporting documents uploaded yet.</div>
+                            <p class="text-muted small mb-3">
+                                Upload required blueprints, ownership proof, and equipment specifications for departmental review.
+                            </p>
+                            <a href="{% url 'applicants:document_upload' application.id %}" class="btn btn-sm btn-danger px-3">
+                                <i class="bi bi-cloud-arrow-up me-1"></i>Upload Documents Now
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Section 5: Application Progress Timeline Summary -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-clock-history text-danger fs-5 me-2"></i>
+                        <h5 class="fw-bold mb-0 text-dark">Application Workflow Timeline</h5>
+                    </div>
+                    <a href="{% url 'applicants:application_timeline' application.id %}" class="btn btn-sm btn-outline-danger">
+                        <i class="bi bi-box-arrow-up-right me-1"></i>Open Full Timeline
+                    </a>
+                </div>
+                <div class="card-body p-4">
+                    <div class="timeline" style="position: relative; padding-left: 2rem;">
+                        {% for stage in timeline %}
+                        <div class="mb-3 position-relative" style="padding-left: 1.5rem; border-left: 2px solid {% if stage.state == 'completed' %}#10b981{% elif stage.state == 'current' %}#0284c7{% elif stage.state == 'rejected' %}#ef4444{% else %}#e2e8f0{% endif %};">
+                            <div style="position: absolute; left: -9px; top: 0; width: 16px; height: 16px; border-radius: 50%; background: {% if stage.state == 'completed' %}#10b981{% elif stage.state == 'current' %}#0284c7{% elif stage.state == 'rejected' %}#ef4444{% else %}#cbd5e1{% endif %};"></div>
+                            <div class="d-flex justify-content-between align-items-start flex-wrap gap-1">
+                                <div>
+                                    <span class="fw-bold text-dark small">{{ stage.name }}</span>
+                                    {% if stage.state == 'current' %}
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-1" style="font-size:0.7rem;">Current Stage</span>
+                                    {% elif stage.state == 'rejected' %}
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle ms-1" style="font-size:0.7rem;">Rejected</span>
+                                    {% endif %}
+                                    {% if stage.remarks %}
+                                        <div class="text-muted small mt-1" style="font-size:0.8rem;">{{ stage.remarks }}</div>
+                                    {% endif %}
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge {% if stage.state == 'completed' %}bg-success-subtle text-success{% elif stage.state == 'current' %}bg-primary-subtle text-primary{% elif stage.state == 'rejected' %}bg-danger-subtle text-danger{% else %}bg-secondary-subtle text-secondary{% endif %} border" style="font-size:0.7rem;">
+                                        {{ stage.status_label }}
+                                    </span>
+                                    {% if stage.timestamp %}
+                                        <div class="text-muted font-monospace" style="font-size:0.75rem;">{{ stage.timestamp|date:"d M Y, H:i" }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Navigation Actions -->
+            <div class="d-flex justify-content-between align-items-center mb-4 no-print flex-wrap gap-2">
+                <a href="{% url 'applicants:my_applications' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Back to My Applications
+                </a>
+                <div class="d-flex gap-2 flex-wrap">
+                    {% if application.status == 'APPROVED' or application.status == 'NOC_ISSUED' %}
+                        <a href="{% url 'applicants:noc_certificate' application.id %}" class="btn btn-success fw-semibold">
+                            <i class="bi bi-award me-1"></i>View Fire NOC
+                        </a>
+                    {% endif %}
+                    <a href="{% url 'applicants:application_deficiencies' application.id %}" class="btn btn-outline-warning text-dark fw-semibold">
+                        <i class="bi bi-exclamation-triangle me-1"></i>Deficiencies
+                    </a>
+                    <a href="{% url 'applicants:application_timeline' application.id %}" class="btn btn-outline-primary">
+                        <i class="bi bi-clock-history me-1"></i>Status Timeline
+                    </a>
+                    <a href="{% url 'applicants:inspection_details' application.id %}" class="btn btn-outline-info">
+                        <i class="bi bi-clipboard2-check me-1"></i>Inspection Details
+                    </a>
+                    <a href="{% url 'applicants:document_upload' application.id %}" class="btn btn-outline-danger">
+                        <i class="bi bi-file-earmark-arrow-up me-1"></i>Upload Documents
+                    </a>
+                    <a href="{% url 'applicants:dashboard' %}" class="btn btn-primary">
+                        <i class="bi bi-grid-1x2-fill me-1"></i>Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}
+

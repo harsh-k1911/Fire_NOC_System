@@ -1,0 +1,569 @@
+/* ==========================================================================
+   FireNOC Management System - Global Stylesheet
+   Theme: Professional Government Service Portal
+   Colors: Navy Blue & White (Primary), Fire Red (Subtle Accents)
+   ========================================================================== */
+
+:root {
+    /* Primary Government Navy Palette */
+    --gov-navy-darker: #040e1b;
+    --gov-navy-dark: #07172b;
+    --gov-navy-primary: #0b2545;
+    --gov-navy-surface: #102e54;
+    --gov-navy-light: #183e6d;
+
+    /* Subtle Fire Red Accents */
+    --accent-red: #dc2626;
+    --accent-red-hover: #b91c1c;
+    --accent-red-subtle: rgba(220, 38, 38, 0.12);
+
+    /* Neutral Typography & Backgrounds */
+    --body-bg: #f8fafc;
+    --card-bg: #ffffff;
+    --text-primary: #0f172a;
+    --text-muted: #64748b;
+    --text-light: #f1f5f9;
+    --text-light-muted: #94a3b8;
+    --border-subtle: #e2e8f0;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--body-bg);
+    color: var(--text-primary);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.5;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+/* ==========================================================================
+   Official Topbar
+   ========================================================================== */
+
+.gov-topbar {
+    background-color: var(--gov-navy-darker);
+    font-size: 0.8125rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* ==========================================================================
+   Navigation Bar (Government Portal Style)
+   ========================================================================== */
+
+.portal-navbar {
+    background-color: var(--gov-navy-primary);
+    border-bottom: 2px solid var(--gov-navy-dark);
+}
+
+.portal-navbar .navbar-brand {
+    padding: 0.25rem 0;
+}
+
+.portal-navbar .brand-title {
+    font-size: 1.25rem;
+    letter-spacing: 0.5px;
+}
+
+.portal-navbar .brand-subtitle {
+    font-size: 0.65rem;
+    letter-spacing: 1.5px;
+    font-weight: 600;
+}
+
+.portal-navbar .nav-link {
+    color: var(--text-light-muted) !important;
+    font-weight: 500;
+    font-size: 0.9375rem;
+    padding: 0.5rem 0.85rem !important;
+    border-radius: 0.375rem;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.portal-navbar .nav-link:hover {
+    color: var(--text-light) !important;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.portal-navbar .nav-link.active {
+    color: #ffffff !important;
+    font-weight: 600;
+    background-color: rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 -2px 0 var(--accent-red);
+}
+
+.portal-navbar .auth-btn {
+    font-weight: 500;
+    border-radius: 0.375rem;
+    transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.portal-navbar .auth-btn:hover {
+    transform: translateY(-1px);
+}
+
+.portal-navbar .btn-danger {
+    background-color: var(--accent-red);
+    border-color: var(--accent-red);
+}
+
+.portal-navbar .btn-danger:hover {
+    background-color: var(--accent-red-hover);
+    border-color: var(--accent-red-hover);
+}
+
+/* Mobile Navbar Collapsed State */
+@media (max-width: 991.98px) {
+    .portal-navbar .navbar-collapse {
+        padding-top: 1rem;
+        padding-bottom: 0.5rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        margin-top: 0.5rem;
+    }
+
+    .portal-navbar .nav-link.active {
+        box-shadow: inset 3px 0 0 var(--accent-red);
+        background-color: rgba(255, 255, 255, 0.08);
+    }
+}
+
+/* ==========================================================================
+   Hero & Cards Styling
+   ========================================================================== */
+
+.hero-section {
+    background: linear-gradient(135deg, var(--gov-navy-primary) 0%, var(--gov-navy-dark) 100%);
+    color: #ffffff;
+    border-radius: 0.75rem;
+    padding: 3.5rem 2rem;
+    border-left: 4px solid var(--accent-red);
+}
+
+.card-module {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border-radius: 0.75rem;
+}
+
+.card-module:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 0.5rem 1rem rgba(11, 37, 69, 0.12) !important;
+}
+
+.badge-role {
+    font-size: 0.8rem;
+    padding: 0.35em 0.65em;
+}
+
+/* ==========================================================================
+   Footer (Professional Government Service Style)
+   ========================================================================== */
+
+.portal-footer {
+    flex-shrink: 0;
+    background-color: var(--gov-navy-dark);
+    color: var(--text-light-muted);
+}
+
+.portal-footer .footer-top {
+    border-top: 3px solid var(--accent-red);
+}
+
+.portal-footer .footer-heading {
+    font-size: 0.875rem;
+    letter-spacing: 0.75px;
+    border-bottom: 2px solid rgba(220, 38, 38, 0.4);
+    display: inline-block;
+    padding-bottom: 0.35rem;
+}
+
+.portal-footer .footer-links a {
+    color: var(--text-light-muted);
+    text-decoration: none;
+    transition: color 0.15s ease, padding-left 0.15s ease;
+    display: inline-block;
+}
+
+.portal-footer .footer-links a:hover {
+    color: #ffffff;
+    padding-left: 4px;
+}
+
+.portal-footer .footer-contact li {
+    line-height: 1.6;
+}
+
+.portal-footer .footer-bottom {
+    background-color: var(--gov-navy-darker);
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 0.8125rem;
+}
+
+/* ==========================================================================
+   Applicant Auth & Registration Form Styling
+   ========================================================================== */
+
+.auth-container {
+    max-width: 620px;
+    margin: 1.5rem auto;
+}
+
+.auth-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-subtle);
+    border-radius: 0.75rem;
+    overflow: hidden;
+    box-shadow: 0 0.5rem 1.5rem rgba(11, 37, 69, 0.08);
+}
+
+.auth-header {
+    background: linear-gradient(135deg, var(--gov-navy-primary) 0%, var(--gov-navy-dark) 100%);
+    color: #ffffff;
+    padding: 2rem 2rem 1.75rem;
+    border-bottom: 3px solid var(--accent-red);
+}
+
+.auth-header-icon {
+    width: 48px;
+    height: 48px;
+    background-color: rgba(220, 38, 38, 0.15);
+    border: 1px solid rgba(220, 38, 38, 0.3);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #f87171;
+    font-size: 1.4rem;
+}
+
+.auth-body {
+    padding: 2rem;
+}
+
+.auth-notice-card {
+    background-color: #f8fafc;
+    border-left: 3px solid var(--gov-navy-primary);
+    border-radius: 0.375rem;
+    padding: 0.875rem 1rem;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+
+.form-label {
+    font-weight: 600;
+    font-size: 0.875rem;
+    color: var(--gov-navy-primary);
+    margin-bottom: 0.35rem;
+}
+
+.form-label .required-star {
+    color: var(--accent-red);
+}
+
+.form-control:focus {
+    border-color: var(--gov-navy-primary);
+    box-shadow: 0 0 0 0.2rem rgba(11, 37, 69, 0.15);
+}
+
+.input-group-text {
+    background-color: #f8fafc;
+    border-color: #ced4da;
+    color: var(--text-muted);
+}
+
+.btn-toggle-password {
+    border-color: #ced4da;
+    background-color: #f8fafc;
+    color: var(--text-muted);
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.btn-toggle-password:hover {
+    background-color: #e2e8f0;
+    color: var(--gov-navy-primary);
+}
+
+.btn-register-submit {
+    background-color: var(--gov-navy-primary);
+    border-color: var(--gov-navy-primary);
+    color: #ffffff;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    padding: 0.75rem 1.5rem;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-register-submit:hover {
+    background-color: var(--gov-navy-dark);
+    border-color: var(--gov-navy-dark);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   Applicant Dashboard Styling
+   ========================================================================== */
+
+.dashboard-sidebar-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-subtle);
+    border-radius: 0.75rem;
+    overflow: hidden;
+    box-shadow: 0 0.25rem 0.75rem rgba(11, 37, 69, 0.05);
+}
+
+.dashboard-user-profile {
+    background: linear-gradient(135deg, var(--gov-navy-primary) 0%, var(--gov-navy-dark) 100%);
+    color: #ffffff;
+    padding: 1.5rem 1.25rem;
+    border-bottom: 3px solid var(--accent-red);
+}
+
+.dashboard-user-avatar {
+    width: 52px;
+    height: 52px;
+    background-color: rgba(255, 255, 255, 0.12);
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: #ffffff;
+}
+
+.dashboard-nav .nav-link {
+    color: var(--text-primary);
+    font-weight: 500;
+    font-size: 0.9375rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.375rem;
+    margin-bottom: 0.25rem;
+    display: flex;
+    align-items: center;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.dashboard-nav .nav-link:hover {
+    background-color: #f1f5f9;
+    color: var(--gov-navy-primary);
+}
+
+.dashboard-nav .nav-link.active {
+    background-color: var(--gov-navy-primary);
+    color: #ffffff !important;
+    font-weight: 600;
+}
+
+.dashboard-nav .nav-link.active i {
+    color: #ffffff !important;
+}
+
+.dashboard-nav .nav-link i {
+    font-size: 1.1rem;
+    width: 24px;
+    color: var(--text-muted);
+}
+
+.dashboard-stat-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-subtle);
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 0.125rem 0.5rem rgba(11, 37, 69, 0.04);
+}
+
+.dashboard-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1rem rgba(11, 37, 69, 0.08);
+}
+
+.dashboard-stat-card.stat-navy {
+    border-left: 4px solid var(--gov-navy-primary);
+}
+
+.dashboard-stat-card.stat-amber {
+    border-left: 4px solid #f59e0b;
+}
+
+.dashboard-stat-card.stat-green {
+    border-left: 4px solid #10b981;
+}
+
+.dashboard-stat-card.stat-red {
+    border-left: 4px solid var(--accent-red);
+}
+
+.dashboard-stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+}
+
+.dashboard-stat-number {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--text-primary);
+}
+
+.dashboard-welcome-banner {
+    background: linear-gradient(135deg, var(--gov-navy-primary) 0%, var(--gov-navy-surface) 100%);
+    color: #ffffff;
+    border-radius: 0.75rem;
+    padding: 2rem;
+    border-left: 4px solid var(--accent-red);
+}
+
+
+/* ==========================================================================
+   Fire NOC Application Form Styling
+   ========================================================================== */
+
+/* Page banner header */
+.app-form-banner {
+    background: linear-gradient(135deg, var(--gov-navy-primary) 0%, var(--gov-navy-surface) 100%);
+    color: #ffffff;
+    border-radius: 0.75rem;
+    padding: 1.75rem 2rem;
+    border-left: 4px solid var(--accent-red);
+}
+
+.app-form-ref-badge {
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    text-align: right;
+}
+
+/* Sticky left progress navigator */
+.app-form-progress-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-subtle);
+    border-radius: 0.75rem;
+    overflow: hidden;
+    box-shadow: 0 0.25rem 0.75rem rgba(11, 37, 69, 0.05);
+    position: sticky;
+    top: 80px;
+}
+
+.app-form-progress-header {
+    background: linear-gradient(135deg, var(--gov-navy-primary) 0%, var(--gov-navy-dark) 100%);
+    color: #ffffff;
+    padding: 1rem 1.25rem;
+    border-bottom: 3px solid var(--accent-red);
+    display: flex;
+    align-items: center;
+}
+
+.app-form-nav-step {
+    display: flex;
+    align-items: center;
+    padding: 0.65rem 0.75rem;
+    border-radius: 0.375rem;
+    text-decoration: none;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.app-form-nav-step:hover {
+    background-color: #f1f5f9;
+    color: var(--gov-navy-primary);
+}
+
+.app-form-nav-step.active {
+    background-color: rgba(11, 37, 69, 0.07);
+    font-weight: 600;
+}
+
+.app-form-step-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    font-size: 0.75rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease;
+}
+
+/* Section header inside form cards */
+.app-form-section-header {
+    background-color: #f8fafc;
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 1rem 1.5rem;
+}
+
+.app-form-section-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 0.9rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+/* Application type radio card */
+.app-form-radio-card {
+    border: 1px solid var(--border-subtle);
+    border-radius: 0.5rem;
+    padding: 0.9rem 1.1rem;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+    margin-bottom: 0;
+}
+
+.app-form-radio-card:hover {
+    border-color: var(--gov-navy-light);
+    background-color: #f8fafc;
+}
+
+.app-form-radio-card.selected {
+    border-color: var(--gov-navy-primary);
+    background-color: rgba(11, 37, 69, 0.04);
+}
+
+.app-form-radio-card .form-check-input {
+    margin-top: 0.1rem;
+    flex-shrink: 0;
+}
+
+/* Input group style consistency */
+.app-form-banner + .row .form-control:focus,
+.app-form-banner + .row .form-select:focus {
+    border-color: var(--gov-navy-light);
+    box-shadow: 0 0 0 0.2rem rgba(11, 37, 69, 0.15);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--gov-navy-light);
+    box-shadow: 0 0 0 0.2rem rgba(11, 37, 69, 0.12);
+}
+
+/* Read-only pre-filled field */
+.form-control[readonly] {
+    color: var(--text-muted);
+    cursor: not-allowed;
+}

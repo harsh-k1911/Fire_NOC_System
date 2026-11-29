@@ -1,0 +1,386 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Uploaded Documents | FireNOC Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-4 py-2">
+    <!-- Breadcrumb Navigation -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'applicants:dashboard' %}">Dashboard</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Documents</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <!-- Sidebar Navigation -->
+        <aside class="col-lg-3 col-md-4">
+            <div class="dashboard-sidebar-card shadow-sm mb-4">
+                <!-- User Profile Header -->
+                <div class="dashboard-user-profile text-center">
+                    <div class="dashboard-user-avatar mx-auto mb-2">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                    <h5 class="fw-bold mb-0 text-white">
+                        {{ user.first_name|default:user.username }} {{ user.last_name|default:'' }}
+                    </h5>
+                    <small class="text-white-50 d-block text-truncate px-2">{{ user.email }}</small>
+                    <span
+                        class="badge bg-success-subtle text-success border border-success-subtle mt-2 px-2 py-1 small">
+                        <i class="bi bi-patch-check-fill me-1"></i>Verified Applicant
+                    </span>
+                </div>
+
+                <!-- Navigation Links -->
+                <div class="p-3">
+                    <nav class="nav flex-column dashboard-nav">
+                        <a class="nav-link" href="{% url 'applicants:dashboard' %}">
+                            <i class="bi bi-grid-1x2-fill me-2"></i>Dashboard
+                        </a>
+                        <a class="nav-link" href="{% url 'applicants:application_new' %}">
+                            <i class="bi bi-file-earmark-plus me-2 text-primary"></i>New Application
+                        </a>
+                        <a class="nav-link" href="{% url 'applicants:my_applications' %}">
+                            <i class="bi bi-folder2 me-2"></i>My Applications
+                        </a>
+                        <a class="nav-link active" href="{% url 'applicants:my_documents' %}">
+                            <i class="bi bi-file-earmark-arrow-up me-2"></i>Documents
+                        </a>
+                        <a class="nav-link" href="{% url 'applicants:my_applications' %}?status=UNDER_INSPECTION"
+                            data-bs-toggle="tooltip" title="Inspection reports and scheduled dates">
+                            <i class="bi bi-clipboard2-check me-2"></i>Inspection Details
+                        </a>
+                        <a class="nav-link" href="{% url 'applicants:my_deficiencies' %}">
+                            <i class="bi bi-exclamation-triangle me-2"></i>Corrections
+                        </a>
+                        <a class="nav-link" href="{% url 'applicants:my_nocs' %}">
+                            <i class="bi bi-award me-2"></i>My NOCs
+                        </a>
+                        <a class="nav-link" href="{% url 'applicants:profile' %}">
+                            <i class="bi bi-person-gear me-2"></i>Profile
+                        </a>
+
+                                <hr class="my-2 border-secondary-subtle">
+
+                                <form method="post" action="{% url 'logout' %}" class="m-0 p-0">
+                                    {% csrf_token %}
+                                    <button type="submit"
+                                        class="nav-link text-danger w-100 text-start border-0 bg-transparent">
+                                        <i class="bi bi-box-arrow-right me-2 text-danger"></i>Logout
+                                    </button>
+                                </form>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Helpdesk Box -->
+            <div class="card border-0 shadow-sm p-3 bg-light">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-headset text-danger fs-4 me-2"></i>
+                    <h6 class="fw-bold mb-0 text-dark">Document Inquiries</h6>
+                </div>
+                <p class="small text-muted mb-2">Questions regarding document verification criteria or rejection notes?
+                </p>
+                <div class="small fw-semibold text-dark mb-1">
+                    <i class="bi bi-telephone text-danger me-1"></i>Toll-Free: 1800-11-FIRE
+                </div>
+                <div class="small fw-semibold text-dark">
+                    <i class="bi bi-envelope text-danger me-1"></i>support-firenoc@gov.in
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="col-lg-9 col-md-8">
+            <!-- Header Banner -->
+            <div class="dashboard-welcome-banner shadow-sm mb-4">
+                <div class="row align-items-center">
+                    <div class="col-lg-8 mb-3 mb-lg-0">
+                        <span class="badge bg-danger mb-2 px-3 py-1 text-uppercase fw-semibold">
+                            <i class="bi bi-archive-fill me-1"></i>Document Repository
+                        </span>
+                        <h1 class="h3 fw-bold text-white mb-1">My Uploaded Documents</h1>
+                        <p class="text-white-50 mb-0 lead fs-6">
+                            Review and track verification status of all your submitted fire safety blueprints,
+                            certificates, and deeds.
+                        </p>
+                    </div>
+                    <div class="col-lg-4 text-lg-end">
+                        {% if latest_application %}
+                        <a href="{% url 'applicants:document_upload' latest_application.id %}"
+                            class="btn btn-danger btn-lg px-4 shadow-sm">
+                            <i class="bi bi-cloud-arrow-up-fill me-2"></i>Upload Documents
+                        </a>
+                        {% elif user_applications %}
+                        <a href="{% url 'applicants:document_upload' user_applications.first.id %}"
+                            class="btn btn-danger btn-lg px-4 shadow-sm">
+                            <i class="bi bi-cloud-arrow-up-fill me-2"></i>Upload Documents
+                        </a>
+                        {% else %}
+                        <a href="{% url 'applicants:application_new' %}" class="btn btn-danger btn-lg px-4 shadow-sm">
+                            <i class="bi bi-file-earmark-plus me-2"></i>Apply for Fire NOC
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search & Filter Bar -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body py-3">
+                    <form method="get" action="" class="row g-2 align-items-end">
+                        <!-- Search Input -->
+                        <div class="col-lg-5 col-md-5">
+                            <label for="search_q" class="form-label small fw-semibold text-muted mb-1">
+                                <i class="bi bi-search me-1"></i>Search Documents
+                            </label>
+                            <input type="text" id="search_q" name="q" value="{{ q }}"
+                                class="form-control form-control-sm" placeholder="Document name, App ID, or Building"
+                                maxlength="200" autocomplete="off">
+                        </div>
+
+                        <!-- Status Filter -->
+                        <div class="col-lg-3 col-md-3">
+                            <label for="filter_status" class="form-label small fw-semibold text-muted mb-1">
+                                <i class="bi bi-funnel me-1"></i>Verification Status
+                            </label>
+                            <select id="filter_status" name="status" class="form-select form-select-sm">
+                                <option value="">All Statuses</option>
+                                <option value="PENDING" {% if status_filter == 'PENDING' %}selected{% endif %}>Pending Review</option>
+                                <option value="VERIFIED" {% if status_filter == 'VERIFIED' %}selected{% endif %}>Verified</option>
+                                <option value="REJECTED" {% if status_filter == 'REJECTED' %}selected{% endif %}>Rejected</option>
+                            </select>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="col-lg-4 col-md-4 d-flex gap-2">
+                            <button type="submit" class="btn btn-danger btn-sm px-3">
+                                <i class="bi bi-search me-1"></i>Filter
+                            </button>
+                            <a href="{% url 'applicants:my_documents' %}" class="btn btn-outline-secondary btn-sm px-3">
+                                <i class="bi bi-x-circle me-1"></i>Reset
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Documents Table Card -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-folder-check text-danger fs-5 me-2"></i>
+                        <h5 class="fw-bold mb-0 text-dark">Uploaded Documents</h5>
+                    </div>
+                    <span class="badge bg-light text-muted border">
+                        {{ total_count }} Document{{ total_count|pluralize }}
+                    </span>
+                </div>
+
+                <div class="card-body p-0">
+                    {% if total_count == 0 %}
+                    <!-- Empty State -->
+                    <div class="text-center py-5 px-4">
+                        <div class="display-5 text-muted opacity-40 mb-3">
+                            <i class="bi bi-file-earmark-x"></i>
+                        </div>
+                        {% if q or status_filter %}
+                        <h5 class="fw-bold text-dark mb-2">No documents match your search filters.</h5>
+                        <p class="text-muted small mb-3 mx-auto" style="max-width: 440px;">
+                            Try clearing your search query or selecting a different verification status filter.
+                        </p>
+                        <a href="{% url 'applicants:my_documents' %}" class="btn btn-outline-secondary px-4">
+                            <i class="bi bi-x-circle me-1"></i>Clear Filters
+                        </a>
+                        {% else %}
+                        <h5 class="fw-bold text-dark mb-2">No documents have been uploaded yet.</h5>
+                        <p class="text-muted small mb-3 mx-auto" style="max-width: 480px;">
+                            Upload required architectural blueprints, building ownership deeds, and fire equipment
+                            details for your applications.
+                        </p>
+                        {% if latest_application %}
+                        <a href="{% url 'applicants:document_upload' latest_application.id %}"
+                            class="btn btn-danger px-4">
+                            <i class="bi bi-cloud-arrow-up me-1"></i>Upload Documents Now
+                        </a>
+                        {% else %}
+                        <a href="{% url 'applicants:application_new' %}" class="btn btn-danger px-4">
+                            <i class="bi bi-file-earmark-plus me-1"></i>Apply for Fire NOC First
+                        </a>
+                        {% endif %}
+                        {% endif %}
+                    </div>
+                    {% else %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th scope="col" class="ps-3">Document Name</th>
+                                    <th scope="col">Category</th>
+                                    <th scope="col">Related Application</th>
+                                    <th scope="col">Upload Date</th>
+                                    <th scope="col">Verification Status</th>
+                                    <th scope="col" class="text-end pe-3">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for doc in documents %}
+                                <tr>
+                                    <!-- Document Name -->
+                                    <td class="ps-3">
+                                        <div class="fw-semibold text-dark">{{ doc.document_name }}</div>
+                                        {% if doc.verification %}
+                                            {% if doc.verification.status == 'REJECTED' and doc.verification.officer_remarks %}
+                                            <div class="mt-1 small text-danger bg-danger-subtle p-2 rounded border border-danger-subtle">
+                                                <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                                                <strong>Officer Remark:</strong> {{ doc.verification.officer_remarks }}
+                                            </div>
+                                            {% elif doc.verification.status == 'VERIFIED' and doc.verification.officer_remarks %}
+                                            <div class="mt-1 small text-muted" style="font-size: 0.78rem;">
+                                                <i class="bi bi-check2-circle text-success me-1"></i>{{ doc.verification.officer_remarks }}
+                                            </div>
+                                            {% endif %}
+                                        {% endif %}
+                                    </td>
+
+                                    <!-- Category / Type -->
+                                    <td>
+                                        <span class="badge bg-light text-dark border">
+                                            {{ doc.get_document_type_display }}
+                                        </span>
+                                    </td>
+
+                                    <!-- Related Application -->
+                                    <td>
+                                        <div>
+                                            <a href="{% url 'applicants:application_details' doc.application.id %}"
+                                                class="fw-bold font-monospace text-primary text-decoration-none small">
+                                                {{ doc.application.application_id }}
+                                            </a>
+                                        </div>
+                                        <small class="text-muted d-block text-truncate" style="max-width: 180px;">
+                                            {{ doc.application.building_name }}
+                                        </small>
+                                    </td>
+
+                                    <!-- Upload Date -->
+                                    <td>
+                                        <small class="text-muted">
+                                            {{ doc.uploaded_at|date:"d M Y" }}
+                                            <div class="text-muted-50" style="font-size: 0.75rem;">{{
+                                                doc.uploaded_at|date:"H:i" }}</div>
+                                        </small>
+                                    </td>
+
+                                    <!-- Verification Status Badge -->
+                                    <td>
+                                        {% if doc.verification and doc.verification.status == 'VERIFIED' %}
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                            <i class="bi bi-check-circle me-1"></i>Verified
+                                        </span>
+                                        {% elif doc.verification and doc.verification.status == 'REJECTED' %}
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                                            <i class="bi bi-x-circle me-1"></i>Rejected
+                                        </span>
+                                        {% else %}
+                                        <span
+                                            class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+                                            <i class="bi bi-hourglass-split me-1"></i>Pending Review
+                                        </span>
+                                        {% endif %}
+                                    </td>
+
+                                    <!-- Actions -->
+                                    <td class="text-end pe-3">
+                                        <div class="btn-group btn-group-sm">
+                                            {% if doc.file %}
+                                            <a href="{{ doc.file.url }}" target="_blank"
+                                                class="btn btn-outline-secondary" title="View / Download file">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            {% endif %}
+                                            <a href="{% url 'applicants:document_upload' doc.application.id %}"
+                                                class="btn btn-outline-primary"
+                                                title="Update / Upload additional documents for this application">
+                                                <i class="bi bi-cloud-arrow-up"></i>
+                                            </a>
+                                            <a href="{% url 'applicants:application_details' doc.application.id %}"
+                                                class="btn btn-outline-dark" title="View Application Details">
+                                                <i class="bi bi-card-heading"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination Footer -->
+                    {% if page_obj.paginator.num_pages > 1 %}
+                    <div
+                        class="card-footer bg-white border-top py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <small class="text-muted">
+                            Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ total_count }} document{{
+                            total_count|pluralize }}
+                        </small>
+                        <nav aria-label="Documents pagination">
+                            <ul class="pagination pagination-sm mb-0">
+                                <!-- Previous -->
+                                <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
+                                    {% if page_obj.has_previous %}
+                                    <a class="page-link"
+                                        href="?{% if filter_query_string %}{{ filter_query_string }}&{% endif %}page={{ page_obj.previous_page_number }}"
+                                        aria-label="Previous">
+                                        <i class="bi bi-chevron-left"></i>
+                                    </a>
+                                    {% else %}
+                                    <span class="page-link" aria-hidden="true">
+                                        <i class="bi bi-chevron-left"></i>
+                                    </span>
+                                    {% endif %}
+                                </li>
+
+                                <!-- Page Numbers -->
+                                {% for page_num in page_obj.paginator.page_range %}
+                                {% if page_num == page_obj.number %}
+                                <li class="page-item active" aria-current="page">
+                                    <span class="page-link">{{ page_num }}</span>
+                                </li>
+                                {% elif page_num >= page_obj.number|add:"-2" and page_num <= page_obj.number|add:"2" %}
+                                    <li class="page-item">
+                                    <a class="page-link"
+                                        href="?{% if filter_query_string %}{{ filter_query_string }}&{% endif %}page={{ page_num }}">
+                                        {{ page_num }}
+                                    </a>
+                                    </li>
+                                    {% endif %}
+                                    {% endfor %}
+
+                                    <!-- Next -->
+                                    <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
+                                        {% if page_obj.has_next %}
+                                        <a class="page-link"
+                                            href="?{% if filter_query_string %}{{ filter_query_string }}&{% endif %}page={{ page_obj.next_page_number }}"
+                                            aria-label="Next">
+                                            <i class="bi bi-chevron-right"></i>
+                                        </a>
+                                        {% else %}
+                                        <span class="page-link" aria-hidden="true">
+                                            <i class="bi bi-chevron-right"></i>
+                                        </span>
+                                        {% endif %}
+                                    </li>
+                            </ul>
+                        </nav>
+                    </div>
+                    {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}
